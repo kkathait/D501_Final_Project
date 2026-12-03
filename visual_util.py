@@ -205,3 +205,181 @@ def record_splits_graph(df):
     )
 
     fig.show()
+
+
+# Record splits with three separate bars
+
+def record_splits_single_graph(df):
+    df = df.sort_values(
+        "Wins",
+        ascending=False
+    ).reset_index(drop=True)
+
+    # Convert DataFrame to long format
+    df_long = df.melt(
+        id_vars="Team",
+        value_vars=["Wins", "Losses", "Draws"],
+        var_name="Result",
+        value_name="Number of Games"
+    )
+
+    # Create grouped bar chart
+    fig = px.bar(
+        df_long,
+        x="Team",
+        y="Number of Games",
+        color="Result",
+        barmode="group",
+        title="Premier League Wins/Losses/Ties, 2019 - 2022",
+        category_orders={
+            "Team": df["Team"].tolist(),
+            "Result": ["Wins", "Draws", "Losses"]
+        },
+        color_discrete_map={
+            "Wins": "#2E8B57",
+            "Losses": "#D9534F",
+            "Draws": "#F0AD4E"
+        }
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.update_layout(
+        xaxis_title="Team",
+        yaxis_title="Number of Games",
+        xaxis_tickangle=-45,
+        width=1100,
+        height=650,
+        legend_title="Match Result",
+        template="plotly_white"
+    )
+
+    fig.show()
+
+
+# Home vs Road win percentage graph
+def win_percentage_graph(df):
+    df = df.sort_values(
+        "Home Win Percentage",
+        ascending=False
+    ).reset_index(drop=True)
+
+    # Convert DataFrame to long format
+    df_long = df.melt(
+        id_vars="Team",
+        value_vars=["Home Win Percentage", "Road Win Percentage"],
+        var_name="Location",
+        value_name="Win Percentage"
+    )
+
+    # Create grouped bar chart
+    fig = px.bar(
+        df_long,
+        x="Team",
+        y="Win Percentage",
+        color="Location",
+        barmode="group",
+        title="Home vs Road Win Percentage",
+        category_orders={
+            "Team": df["Team"].tolist(),
+            "Location": ["Home Win Percentage", "Road Win Percentage"]
+        },
+        color_discrete_map={
+            "Home Win Percentage": "#2a459a",
+            "Road Win Percentage": "#d73c23"
+        },
+        labels={
+            "Team": "Team",
+            "Win Percentage": "Win Percentage",
+            "Location": "Match Location"
+        },
+        hover_data={
+            "Win Percentage": ":.1%",
+            "Team": True
+        }
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y:.1%}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.update_layout(
+        xaxis_tickangle=-45,
+        yaxis_tickformat=".0%",
+        yaxis_title="Win Percentage",
+        xaxis_title="Team",
+        width=1100,
+        height=650,
+        template="plotly_white",
+        showlegend=False
+    )
+
+    fig.show()
+
+
+# Home vs Road point percentage graph
+def point_percentage_graph(df):
+    df = df.sort_values(
+        "Home Point Percentage",
+        ascending=False
+    ).reset_index(drop=True)
+
+    # Convert DataFrame to long format
+    df_long = df.melt(
+        id_vars="Team",
+        value_vars=["Home Point Percentage", "Road Point Percentage"],
+        var_name="Location",
+        value_name="Point Percentage"
+    )
+
+    # Create grouped bar chart
+    fig = px.bar(
+        df_long,
+        x="Team",
+        y="Point Percentage",
+        color="Location",
+        barmode="group",
+        title="Home vs Road Point Percentage",
+        category_orders={
+            "Team": df["Team"].tolist(),
+            "Location": ["Home Point Percentage", "Road Point Percentage"]
+        },
+        color_discrete_map={
+            "Home Point Percentage": "#2a459a",
+            "Road Point Percentage": "#d73c23"
+        },
+        labels={
+            "Team": "Team",
+            "Point Percentage": "Point Percentage",
+            "Location": "Match Location"
+        },
+        hover_data={
+            "Point Percentage": ":.1%",
+            "Team": True
+        }
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y:.1%}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.update_layout(
+        xaxis_tickangle=-45,
+        yaxis_tickformat=".0%",
+        yaxis_title="Point Percentage",
+        xaxis_title="Team",
+        width=1100,
+        height=650,
+        template="plotly_white",
+        showlegend=False
+    )
+
+    fig.show()
