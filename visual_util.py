@@ -1,5 +1,6 @@
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 
 # Big Beautiful Table
 
@@ -380,6 +381,486 @@ def point_percentage_graph(df):
         height=650,
         template="plotly_white",
         showlegend=False
+    )
+
+    fig.show()
+
+
+# Shots graph
+def shots_graph(df):
+    df = df.sort_values(
+        "Home Shots per Game",
+        ascending=False
+    ).reset_index(drop=True)
+
+    fig = go.Figure()
+
+    # Home: Shots per Goal (bottom)
+    fig.add_trace(go.Bar(
+        x=df["Team"],
+        y=df["Home Shots per Goal"],
+        name="Home Shots per Goal",
+        marker_color="#274bfc",
+        offsetgroup="Home"
+    ))
+
+    # Home: Shots per Game (top)
+    fig.add_trace(go.Bar(
+        x=df["Team"],
+        y=df["Home Shots per Game"] - df["Home Shots per Goal"],
+        base=df["Home Shots per Goal"],
+        name="Home Shots per Game",
+        marker_color="#648fff",
+        offsetgroup="Home"
+    ))
+
+    # Away: Shots per Goal (bottom)
+    fig.add_trace(go.Bar(
+        x=df["Team"],
+        y=df["Away Shots per Goal"],
+        name="Away Shots per Goal",
+        marker_color="#98165d",
+        offsetgroup="Away"
+    ))
+
+    # Away: Shots per Game (top)
+    fig.add_trace(go.Bar(
+        x=df["Team"],
+        y=df["Away Shots per Game"] - df["Away Shots per Goal"],
+        base=df["Away Shots per Goal"],
+        name="Away Shots per Game",
+        marker_color="#ff007d",
+        offsetgroup="Away"
+    ))
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y:.2f}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.update_layout(
+        barmode="group",
+        title="Premier League Shots 2019 - 2026",
+        xaxis_title="Team",
+        yaxis_title="Shots",
+        xaxis_tickangle=-45,
+        width=1100,
+        height=650,
+        template="plotly_white",
+        showlegend=False
+    )
+
+    fig.show()
+
+
+# Shots allowed graph
+def shots_against_graph(df):
+    df = df.sort_values(
+        "Home Opp Shots per Game",
+        ascending=True
+    ).reset_index(drop=True)
+
+    fig = go.Figure()
+
+    # Home: Shots per Goal (bottom)
+    fig.add_trace(go.Bar(
+        x=df["Team"],
+        y=df["Home Opp Shots per Goal"],
+        name="Home Opp Shots per Goal",
+        marker_color="#274bfc",
+        offsetgroup="Home"
+    ))
+
+    # Home: Shots per Game (top)
+    fig.add_trace(go.Bar(
+        x=df["Team"],
+        y=df["Home Opp Shots per Game"] - df["Home Opp Shots per Goal"],
+        base=df["Home Opp Shots per Goal"],
+        name="Home Opp Shots per Game",
+        marker_color="#648fff",
+        offsetgroup="Home"
+    ))
+
+    # Away: Shots per Goal (bottom)
+    fig.add_trace(go.Bar(
+        x=df["Team"],
+        y=df["Away Opp Shots per Goal"],
+        name="Away Opp Shots per Goal",
+        marker_color="#98165d",
+        offsetgroup="Away"
+    ))
+
+    # Away: Shots per Game (top)
+    fig.add_trace(go.Bar(
+        x=df["Team"],
+        y=df["Away Opp Shots per Game"] - df["Away Opp Shots per Goal"],
+        base=df["Away Opp Shots per Goal"],
+        name="Away Opp Shots per Game",
+        marker_color="#ff007d",
+        offsetgroup="Away"
+    ))
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y:.2f}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.update_layout(
+        barmode="group",
+        title="Premier League Shots Against 2019 - 2026",
+        xaxis_title="Team",
+        yaxis_title="Shots",
+        xaxis_tickangle=-45,
+        width=1100,
+        height=650,
+        template="plotly_white",
+        showlegend=False
+    )
+
+    fig.show()
+
+
+# shots on target graph
+def sot_graph(df):
+    df = df.sort_values(
+        "Percent SOT Home",
+        ascending=False
+    ).reset_index(drop=True)
+
+    # Convert DataFrame to long format
+    df_long = df.melt(
+        id_vars="Team",
+        value_vars=["Percent SOT Home", "Percent SOT Away"],
+        var_name="Location",
+        value_name="Shots on Target Percentage"
+    )
+
+    # Create grouped bar chart
+    fig = px.bar(
+        df_long,
+        x="Team",
+        y="Shots on Target Percentage",
+        color="Location",
+        barmode="group",
+        title="Home vs Road Percentage of Shots on Target",
+        category_orders={
+            "Team": df["Team"].tolist(),
+            "Location": ["Percent SOT Home", "Percent SOT Away"]
+        },
+        color_discrete_map={
+            "Percent SOT Home": "#6314b5",
+            "Percent SOT Away": "#f25050"
+        },
+        labels={
+            "Team": "Team",
+            "Shots on Target Percentage": "Shots on Target Percentage",
+            "Location": "Match Location"
+        },
+        hover_data={
+            "Shots on Target Percentage": ":.1%",
+            "Team": True
+        }
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y:.1%}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.update_layout(
+        xaxis_tickangle=-45,
+        yaxis_tickformat=".0%",
+        yaxis_title="Shots on Target Percentage",
+        xaxis_title="Team",
+        width=1100,
+        height=650,
+        template="plotly_white",
+        showlegend=False
+    )
+
+    fig.show()
+
+
+# shots on target against graph
+def sot_against_graph(df):
+    df = df.sort_values(
+        "Percent SOT Allowed Home",
+        ascending=False
+    ).reset_index(drop=True)
+
+    # Convert DataFrame to long format
+    df_long = df.melt(
+        id_vars="Team",
+        value_vars=[
+            "Percent SOT Allowed Home",
+            "Percent SOT Allowed Away"
+        ],
+        var_name="Location",
+        value_name="Shots on Target Percentage"
+    )
+
+    # Create grouped bar chart
+    fig = px.bar(
+        df_long,
+        x="Team",
+        y="Shots on Target Percentage",
+        color="Location",
+        barmode="group",
+        title="Home vs Road Percentage of Shots on Target Allowed",
+        category_orders={
+            "Team": df["Team"].tolist(),
+            "Location": [
+                "Percent SOT Allowed Home",
+                "Percent SOT Allowed Away"
+            ]
+        },
+        color_discrete_map={
+            "Percent SOT Allowed Home": "#6314b5",
+            "Percent SOT Allowed Away": "#f25050"
+        },
+        labels={
+            "Team": "Team",
+            "Shots on Target Percentage": "Shots on Target Percentage",
+            "Location": "Match Location"
+        },
+        hover_data={
+            "Shots on Target Percentage": ":.1%",
+            "Team": True
+        }
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y:.1%}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.update_layout(
+        xaxis_tickangle=-45,
+        yaxis_tickformat=".0%",
+        yaxis_title="Shots on Target Percentage",
+        xaxis_title="Team",
+        width=1100,
+        height=650,
+        template="plotly_white",
+        showlegend=False
+    )
+
+    fig.show()
+
+
+# corner kicks graph
+def home_corners_graph(df):
+    df = df.sort_values(
+        "Corners Home per Game",
+        ascending=False
+    ).reset_index(drop=True)
+
+    # Convert DataFrame to long format
+    df_long = df.melt(
+        id_vars="Team",
+        value_vars=[
+            "Corners Home per Game",
+            "Corners Allowed Home per Game"
+        ],
+        var_name="Category",
+        value_name="Corners per Game"
+    )
+
+    # Create grouped bar chart
+    fig = px.bar(
+        df_long,
+        x="Team",
+        y="Corners per Game",
+        color="Category",
+        barmode="group",
+        color_discrete_map={
+            "Corners Home per Game": "#6314b5",
+            "Corners Allowed Home per Game": "#f25050"
+        },
+        title="Corners Had vs Allowed at Home",
+        labels={
+            "Category": "",
+            "Corners per Game": "Corners per Game"
+        }
+    )
+
+    fig.update_layout(
+        width=1100,
+        height=600,
+        xaxis_tickangle=-45,
+        showlegend=False,
+        template="plotly_white"
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y:.2f}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.show()
+
+
+# corners allowed graph
+def away_corners_graph(df):
+    df = df.sort_values(
+        "Corners Away per Game",
+        ascending=False
+    ).reset_index(drop=True)
+
+    # Convert DataFrame to long format
+    df_long = df.melt(
+        id_vars="Team",
+        value_vars=[
+            "Corners Away per Game",
+            "Corners Allowed Away per Game"
+        ],
+        var_name="Category",
+        value_name="Corners per Game"
+    )
+
+    # Create grouped bar chart
+    fig = px.bar(
+        df_long,
+        x="Team",
+        y="Corners per Game",
+        color="Category",
+        barmode="group",
+        color_discrete_map={
+            "Corners Away per Game": "#6314b5",
+            "Corners Allowed Away per Game": "#f25050"
+        },
+        title="Corners Had vs Allowed Away",
+        labels={
+            "Category": "",
+            "Corners per Game": "Corners per Game"
+        }
+    )
+
+    fig.update_layout(
+        width=1100,
+        height=600,
+        xaxis_tickangle=-45,
+        showlegend=False,
+        template="plotly_white"
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{x}</b><br>" +
+        "%{fullData.name}: %{y:.2f}<br>" +
+        "<extra></extra>"
+    )
+
+    fig.show()
+
+
+# booking points graph
+def booking_points_graph(df):
+    average = df["Booking Points per Game"].mean()
+
+    df = df.copy()
+    df["Difference"] = df["Booking Points per Game"] - average
+
+    # Sort teams by difference
+    df_sorted = df.sort_values(
+        "Difference"
+    )
+
+    # Create horizontal bar chart
+    fig = px.bar(
+        df_sorted,
+        x="Difference",
+        y="Team",
+        orientation="h",
+        color="Difference",
+        color_continuous_scale=[
+            "#2E8B57",  # Below average
+            "#D9534F"   # Above average
+        ],
+        color_continuous_midpoint=0,
+        title="Booking Points Difference from League Average",
+        labels={
+            "Difference": "Difference from League Average",
+            "Team": ""
+        }
+    )
+
+    fig.update_layout(
+        width=1000,
+        height=800,
+        coloraxis_showscale=False,
+        template="plotly_white"
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{y}</b><br>" +
+        "Difference: %{x:+.2f}<br>" +
+        "<extra></extra>"
+    )
+
+    # Add league-average reference line
+    fig.add_vline(
+        x=0,
+        line_color="black",
+        line_width=1
+    )
+
+    fig.show()
+
+
+# yellow card graph
+def yellow_card_graph(df):
+    average = df["Yellows per Game"].mean()
+
+    df = df.copy()
+    df["Difference"] = df["Yellows per Game"] - average
+
+    # Sort teams by difference
+    df_sorted = df.sort_values(
+        "Difference"
+    )
+
+    # Create horizontal bar chart
+    fig = px.bar(
+        df_sorted,
+        x="Difference",
+        y="Team",
+        orientation="h",
+        color="Difference",
+        color_continuous_scale=[
+            "#2E8B57",  # Below average
+            "#D9534F"   # Above average
+        ],
+        color_continuous_midpoint=0,
+        title="Yellows Difference from League Average",
+        labels={
+            "Difference": "Difference from League Average",
+            "Team": ""
+        }
+    )
+
+    fig.update_layout(
+        width=1000,
+        height=800,
+        coloraxis_showscale=False,
+        template="plotly_white"
+    )
+
+    fig.update_traces(
+        hovertemplate="<b>%{y}</b><br>" +
+        "Difference: %{x:+.2f}<br>" +
+        "<extra></extra>"
+    )
+
+    # Add league-average reference line
+    fig.add_vline(
+        x=0,
+        line_color="black",
+        line_width=1
     )
 
     fig.show()
