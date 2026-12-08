@@ -1128,6 +1128,89 @@ st.write(f"**Home Team:** {home_team}")
 st.write(f"**Away Team:** {away_team}")
 
 
+# ==============================================================
+# MODEL INTEGRATION: LIGHTGBM AND XGBOOST MATCH PREDICTIONS
+# Original head-to-head and league-wide analytics remain unchanged.
+# MODEL 1: LightGBM code lives in modelpredictive.py.
+# MODEL 2: XGBoost code lives in xgboost_model.py.
+# XGBoost imports shared pre-match features from modelpredictive.py.
+# ==============================================================
+
+from modelpredictive import train_model as train_lightgbm_model
+from modelpredictive import predict_match as predict_lightgbm_match
+from model import train_model as train_xgboost_model
+from model import predict_match as predict_xgboost_match
+
+
+# MODEL 1: LightGBM - train once per dataset; reuse across Streamlit reruns.
+@st.cache_resource(show_spinner="Training LightGBM match prediction model...")
+def load_lightgbm_model():
+    return train_lightgbm_model(load_data())
+
+
+# MODEL 2: XGBoost - train once per dataset; reuse across Streamlit reruns.
+@st.cache_resource(show_spinner="Training XGBoost match prediction model...")
+def load_xgboost_model():
+    return train_xgboost_model(load_data())
+
+
+# STREAMLIT INTEGRATION: use the existing home_team / away_team selectors.
+st.divider()
+st.header("Premier League Match Predictions")
+st.caption("Both models use historical completed matches to estimate home win, draw, and away win probabilities.")
+st.write(f"**Selected fixture:** {home_team} (Home) vs {away_team} (Away)")
+
+prediction_model_choice = st.selectbox(
+    "Select prediction model",
+    ["Both Models", "Model 1: LightGBM", "Model 2: XGBoost"],
+)
+
+if st.button("Predict Match", type="primary"):
+    requested_models = (
+        ["LightGBM", "XGBoost"] if prediction_model_choice == "Both Models"
+        else ["LightGBM"] if prediction_model_choice == "Model 1: LightGBM"
+        else ["XGBoost"]
+    )
+    for model_name in requested_models:
+        try:
+            if model_name == "LightGBM":
+                # MODEL 1: LightGBM prediction (modelpredictive.py)
+                fitted_model, metrics, team_states, model_teams = load_lightgbm_model()
+                prediction = predict_lightgbm_match(
+                    fitted_model, home_team, away_team, team_states, model_teams
+                )
+            else:
+                # MODEL 2: XGBoost prediction (xgboost_model.py)
+                fitted_model, metrics, team_states, model_teams = load_xgboost_model()
+                prediction = predict_xgboost_match(
+                    fitted_model, home_team, away_team, team_states, model_teams
+                )
+
+            st.subheader(f"{model_name} Prediction")
+            outcome_text = {
+                "H": f"{home_team} win",
+                "D": "Draw",
+                "A": f"{away_team} win",
+            }
+            st.write(f"**Most likely result:** {outcome_text[prediction['outcome']]}")
+            p1, p2, p3 = st.columns(3)
+            p1.metric(f"{home_team} Win", f"{prediction['home_win_probability']:.1%}")
+            p2.metric("Draw", f"{prediction['draw_probability']:.1%}")
+            p3.metric(f"{away_team} Win", f"{prediction['away_win_probability']:.1%}")
+            st.caption(
+                f"Chronological holdout: accuracy {metrics['accuracy']:.1%} | "
+                f"macro F1 {metrics['macro_f1']:.3f} | "
+                f"log loss {metrics['log_loss']:.3f} | "
+                f"test matches {int(metrics['test_matches'])}"
+            )
+        except (ValueError, KeyError) as exc:
+            st.error(f"{model_name} could not predict this fixture: {exc}")
+        except Exception as exc:
+            st.error(f"{model_name} could not be loaded or trained: {exc}")
+
+
+
+
 # -----------------------------------------
 # 13. Season Selection
 # -----------------------------------------
@@ -1449,3 +1532,5 @@ try:
         st.dataframe(league_df, use_container_width=True, hide_index=True)
 except Exception as exc:
     st.error(f"Unable to load league-wide analytics: {exc}")
+
+
